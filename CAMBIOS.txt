@@ -1,0 +1,24 @@
+KPI Nestlé · archivos corregidos (03/12/2026)
+
+SUBIR A LA RAÍZ DEL REPOSITORIO (Add file → Upload files, sin borrar nada):
+  admin.html, performance.html, reporte.html, README.md
+
+CAMBIOS
+1. admin.html
+   - Publicar maestro ya no consulta maestro.enc.json ni pide la llave; publica solo maestro.pub.json.
+   - Se eliminó el código inalcanzable del maestro cifrado.
+   - Textos del panel actualizados (ya no mencionan maestro cifrado).
+2. performance.html y reporte.html
+   - Aviso rojo "datos de respaldo" cuando no se pueden leer los .json del repositorio
+     (antes se mostraban datos de septiembre/octubre sin advertencia clara).
+3. README.md
+   - Nueva sección "Si una página da error 404".
+
+NO INCLUIDOS: dataset.json, maestro.pub.json y activacion.json. Los genera el panel
+(Publicar ventas y maestro / Publicar matriz); no los sobrescribo.
+
+DESPUÉS DE SUBIR
+  1. Settings → Pages: rama main, carpeta / (root); revisar que Actions termine en verde.
+  2. Abrir admin.html, confirmar conexión (Venejugosserver/kpi-nestle1, rama main, dataset.json).
+  3. Cargar ventas y maestro de este mes y pulsar "Publicar ventas y maestro".
+  4. Recargar con Ctrl+F5.
