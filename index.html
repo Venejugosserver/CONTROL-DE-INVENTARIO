@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a4fe8"><meta name="description" content="Relacional de Inventarios · Venejugos 2015">
+<title>Relacional de Inventarios · Venejugos 2015</title>
+<link rel="stylesheet" href="styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+  <a class="brand" href="#inicio"><span class="brand-mark">V</span><span><b>RELACIONAL</b><small>VENEJUGOS · 2015</small></span></a>
+  <div class="top-meta"><span class="live-dot"></span> SISTEMA DE CONCILIACIÓN <span class="version">v1.0</span></div>
+  <button class="btn btn-ghost" id="openGithub">⚙ GitHub</button>
+</header>
+<div class="ribbon" aria-hidden="true"><i></i><b></b></div>
+<main id="inicio">
+<section class="hero">
+ <div><div class="eyebrow">CONTROL OPERATIVO / INVENTARIOS</div><h1>Relacional de <em>Inventarios</em></h1><p>Consolidación, equivalencias y auditoría entre Módulo B y MobilVendor.</p></div>
+ <div class="hero-right"><span class="tag">VENEJUGOS 2015</span><div id="dataStatus" class="status-pill">Cargando reporte…</div></div>
+</section>
+<section class="upload-grid">
+ <article class="upload-card"><div class="upload-icon blue">MB</div><div class="upload-copy"><b>Módulo B</b><small>Producto · Stock (en unidades)</small><span id="moduleFile">Reporte de origen integrado</span></div><label class="btn btn-outline" for="fileModule">Cargar Excel</label><input id="fileModule" type="file" accept=".xls,.xlsx,.csv" hidden></article>
+ <article class="upload-card"><div class="upload-icon red">MV</div><div class="upload-copy"><b>MobilVendor</b><small>Artículo (Nombre) · Inventario</small><span id="mobileFile">Reporte de origen integrado</span></div><label class="btn btn-outline" for="fileMobile">Cargar Excel</label><input id="fileMobile" type="file" accept=".xls,.xlsx,.csv" hidden></article>
+</section>
+<nav class="tabs" aria-label="Secciones"><button class="tab active" data-tab="resumen">Resumen</button><button class="tab" data-tab="relacion">Relacional</button><button class="tab" data-tab="auditoria">Unificación y auditoría <span id="auditBadge">0</span></button><button class="tab" data-tab="retorno">Retorno / Descargas</button></nav>
+<section class="pane active" id="pane-resumen">
+ <div class="section-head"><div><div class="eyebrow">LECTURA GENERAL</div><h2>Estado de conciliación</h2></div><button class="btn btn-primary" id="runMatch">↻ Actualizar análisis</button></div>
+ <div class="metrics"><article class="metric"><span>Registros Módulo B</span><strong id="kModule">—</strong><small>Stock interpretado como unidades</small></article><article class="metric"><span>Registros MobilVendor</span><strong id="kMobile">—</strong><small>Inventario de origen</small></article><article class="metric"><span>Coincidencias confirmadas</span><strong id="kMatched">—</strong><small>Relaciones aprobadas</small></article><article class="metric"><span>Pendientes de auditoría</span><strong id="kPending">—</strong><small>Requieren decisión</small></article></div>
+ <div class="dashboard-grid"><article class="panel"><div class="panel-title"><div><h3>Composición del análisis</h3><p>Estado de los registros de MobilVendor</p></div></div><div class="donut-wrap"><div class="donut" id="donut"><div><b id="donutPct">0%</b><small>revisado</small></div></div><div class="legend"><span><i class="lg-green"></i>Confirmados <b id="legendConfirmed">0</b></span><span><i class="lg-amber"></i>Por revisar <b id="legendPending">0</b></span><span><i class="lg-gray"></i>Sin relación <b id="legendUnmatched">0</b></span></div></div></article>
+ <article class="panel"><div class="panel-title"><div><h3>Criterios de conversión</h3><p>Reglas aplicadas al inventario</p></div></div><div class="rule-list"><div><b>01</b><span><strong>Módulo B</strong><small>El stock se toma como unidades, según la indicación operativa.</small></span></div><div><b>02</b><span><strong>MobilVendor · UNI</strong><small>Inventario se toma directamente como unidades.</small></span></div><div><b>03</b><span><strong>MobilVendor · DIS</strong><small>Se interpreta la cantidad por empaque desde el nombre/presentación (ej. 12 UND, 6 × 200 ML).</small></span></div><div><b>04</b><span><strong>Otros / ambiguos</strong><small>CAJ, KG o presentaciones no interpretables pasan a auditoría; no se convierten por suposición.</small></span></div></div></article></div>
+ <div class="notice"><b>Importante:</b> las coincidencias sugeridas no se consideran definitivas. Revisa los productos, las presentaciones y los factores antes de aprobar el retorno.</div>
+</section>
+<section class="pane" id="pane-relacion">
+ <div class="section-head"><div><div class="eyebrow">BASE CONSOLIDADA</div><h2>Relacional de productos</h2><p>Vincula los artículos de ambos sistemas y compara existencias normalizadas.</p></div><div class="head-actions"><button class="btn btn-outline" id="exportQuick">↓ Excel</button></div></div>
+ <div class="filters"><input id="searchProducts" placeholder="Buscar producto, código o proveedor…"><select id="filterState"><option value="all">Todos los estados</option><option value="confirmed">Confirmados</option><option value="suggested">Sugerencias</option><option value="unmatched">Sin relación</option></select><select id="filterDiff"><option value="all">Todas las diferencias</option><option value="diff">Con diferencia</option><option value="equal">Sin diferencia</option></select></div>
+ <div class="table-wrap"><table><thead><tr><th>Producto / relación</th><th>Módulo B<br>Stock (UND)</th><th>MobilVendor<br>Inventario</th><th>Factor DIS</th><th>MobilVendor<br>en unidades</th><th>Diferencia</th><th>Estado</th></tr></thead><tbody id="relationRows"></tbody></table></div><div class="table-foot" id="relationFoot"></div>
+</section>
+<section class="pane" id="pane-auditoria">
+ <div class="section-head"><div><div class="eyebrow">CONTROL DE CALIDAD</div><h2>Unificación y auditoría</h2><p>Confirma relaciones, ajusta equivalencias y deja trazabilidad antes de consolidar.</p></div><span class="tag tag-warning" id="pendingTag">Pendientes</span></div>
+ <div class="audit-tools"><input id="searchAudit" placeholder="Buscar artículo en auditoría…"><select id="auditFilter"><option value="all">Todos los casos</option><option value="suggested">Con sugerencia</option><option value="factor">Factor por definir</option><option value="unmatched">Sin coincidencia</option></select></div>
+ <div id="auditList" class="audit-list"></div>
+ <div class="notice"><b>Regla de seguridad:</b> una presentación sin cantidad inequívoca no se transforma automáticamente. Introduce unidades por display solo cuando el empaque lo confirme.</div>
+</section>
+<section class="pane" id="pane-retorno">
+ <div class="section-head"><div><div class="eyebrow">REPORTE FINAL</div><h2>Retorno de inventario</h2><p>Formato inspirado en INVENTARIO GENERAL, con origen, unidades y diferencias auditables.</p></div></div>
+ <div class="export-grid"><article class="export-card"><div class="export-symbol">XLS</div><h3>Libro Excel</h3><p>Hoja INVENTARIO GENERAL, detalle de conciliación y auditoría.</p><button class="btn btn-primary" id="downloadXlsx">Descargar Excel</button></article><article class="export-card"><div class="export-symbol pdf">PDF</div><h3>Reporte PDF</h3><p>Resumen ejecutivo y listado consolidado listo para compartir o imprimir.</p><button class="btn btn-primary" id="downloadPdf">Descargar PDF</button></article></div>
+ <div class="panel preview-panel"><div class="panel-title"><div><h3>Vista previa del retorno</h3><p>Columnas alineadas con el reporte de referencia</p></div><span class="tag">INVENTARIO GENERAL</span></div><div class="table-wrap"><table><thead><tr><th>Módulo</th><th>Código</th><th>Productos</th><th>Unidad</th><th>Stock</th><th>Precio</th><th>Unidad de negocio</th><th>Sublinea</th></tr></thead><tbody id="returnRows"></tbody></table></div><div class="table-foot" id="returnFoot"></div></div>
+</section>
+<section class="pane" id="pane-github">
+ <div class="section-head"><div><div class="eyebrow">PUBLICACIÓN Y PERSISTENCIA</div><h2>Conexión con GitHub</h2><p>Guarda la configuración del repositorio y publica el dataset conciliado.</p></div></div>
+ <div class="panel github-panel"><div class="form-grid"><label>Propietario / organización<input id="ghOwner" placeholder="Venejugosserver"></label><label>Repositorio<input id="ghRepo" placeholder="RELACIONAL-INVENTARIOS"></label><label>Rama<input id="ghBranch" value="main"></label><label>Ruta del archivo<input id="ghPath" value="dataset.json"></label><label class="span-2">Token de acceso personal<input id="ghToken" type="password" placeholder="ghp_…" autocomplete="off"></label></div><div class="github-actions"><button class="btn btn-outline" id="saveGithub">Guardar configuración</button><button class="btn btn-primary" id="publishGithub">Publicar dataset conciliado</button></div><p class="security-note">Seguridad: el token se guarda solo en este navegador y no se incluye en el ZIP ni en el repositorio. En un sitio estático no puede mantenerse secreto frente a quien controle el navegador. Usa un token de mínimo alcance o configura un backend/proxy para producción.</p><div id="githubMessage" class="github-message"></div></div>
+</section>
+</main>
+<footer><span>RELACIONAL DE INVENTARIOS <b>·</b> VENEJUGOS 2015</span><span>Diseño inspirado en NEXUS</span></footer>
+</div>
+<div class="modal-backdrop" id="linkModal" hidden><div class="modal"><button class="modal-close" id="closeModal">×</button><div class="eyebrow">VINCULACIÓN MANUAL</div><h2 id="modalTitle">Revisar artículo</h2><p id="modalSubtitle"></p><div id="modalBody"></div><div class="modal-actions"><button class="btn btn-outline" id="cancelModal">Cancelar</button><button class="btn btn-primary" id="confirmLink">Guardar decisión</button></div></div></div>
+</body></html>
